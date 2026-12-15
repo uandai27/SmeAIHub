@@ -89,7 +89,7 @@ function mockServices(
   const calls: Array<{ body: unknown; method: string; url: string }> = [];
   const originalFetch = globalThis.fetch;
   let claimFailuresRemaining =
-    options.claimFailure === true ? Infinity : (options.claimFailure ?? 0);
+    options.claimFailure === true ? Infinity : (options.claimFailure || 0);
   let processingStatus = options.initialStatus ?? "missing";
   globalThis.fetch = async (input, init) => {
     const url = String(input);
