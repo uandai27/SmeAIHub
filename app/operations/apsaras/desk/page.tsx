@@ -1,3 +1,5 @@
+import Compare from "./compare";
+import { doors } from "@/lib/operations/apsaras-reconcile";
 import Link from "next/link";
 import { requirePortalClient, portalFetch } from "@/lib/server/client-portal";
 import { manilaDay } from "@/lib/operations/metrics";
@@ -20,8 +22,12 @@ type Stay = {
   status: string;
 };
 const slots = Array.from({ length: 25 }, (_, i) => i + 1);
-const label = (n: number) =>
+const internal = (n: number) =>
   (n <= 11 ? "G" : "O") + String(n <= 11 ? n : n - 11).padStart(2, "0");
+const label = (n: number) =>
+  doors[n - 1]
+    ? "#" + doors[n - 1] + " · " + internal(n)
+    : internal(n) + " · Verify room";
 const money = (n: number) =>
   n.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
 const states: Record<string, string[]> = {
@@ -113,9 +119,9 @@ export default async function Desk({
         </Link>
         <h1 className="text-3xl font-semibold">Front desk</h1>
         <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
-          Parallel register · Manila time. G01–G11 and O01–O14 are inventory
-          slots, not door numbers. Check Excel and booking channels before
-          confirming. No automatic OTA sync.
+          Parallel register · Manila time. Provisional door numbers · G and O
+          are inventory slots. O14 has no verified door number. Check Excel and
+          booking channels before confirming. No automatic OTA sync.
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           {[
@@ -168,6 +174,49 @@ export default async function Desk({
             {notes[p.notice]}
           </p>
         )}
+        <div className="grid gap-4 md:grid-cols-2">
+          {["Arrivals", "Departures"].map((kind) => {
+            const list = rows.filter((r) =>
+              kind === "Arrivals"
+                ? r.arrival === today && r.status === "confirmed"
+                : r.departure === today && r.status === "in_house",
+            );
+            return from <= today && today <= days[6] ? (
+              <section
+                key={kind}
+                className="rounded-xl bg-white border border-slate-200 p-4"
+              >
+                <h2 className="font-semibold">
+                  {kind} today · {list.length}
+                </h2>
+                {list.map((r) => (
+                  <Link
+                    key={r.id}
+                    className="block py-1 text-sm text-teal-800 underline"
+                    href={base + "&edit=" + r.id + "#entry"}
+                  >
+                    {label(r.slot)} · {r.guest} · Due {money(r.total - r.paid)}
+                  </Link>
+                ))}
+              </section>
+            ) : null;
+          })}
+        </div>
+        <Compare
+          key={from + JSON.stringify(rows.map((r) => [r.id, r.revision]))}
+          rows={rows.map(
+            ({ slot, arrival, departure, status, total, paid }) => ({
+              slot,
+              arrival,
+              departure,
+              status,
+              total,
+              paid,
+            }),
+          )}
+          from={from}
+          last={days[6]}
+        />
         <div className="max-h-[60vh] overflow-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full min-w-[920px] text-left text-sm">
             <thead className="sticky top-0 bg-slate-900 text-white">
