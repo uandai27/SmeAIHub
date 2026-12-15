@@ -117,7 +117,7 @@ export default async function Desk({
         <Link className="text-sm text-teal-800" href="/operations/apsaras">
           ← Apsaras Tribe · Guest enquiries
         </Link>
-        <h1 className="text-3xl font-semibold">Front desk</h1>
+        {(client.role==='manager'||client.role==='platform_admin')&&<Link className="mx-3 text-sm font-semibold text-teal-800 underline" href="/operations/apsaras/management">Management dashboard</Link>}<h1 className="text-3xl font-semibold">Front desk</h1>
         <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
           Parallel register · Manila time. Provisional door numbers · G and O
           are inventory slots. O14 has no verified door number. Check Excel and
